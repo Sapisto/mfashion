@@ -12,8 +12,8 @@ declare global {
 function createPool() {
   return new Pool({
     connectionString: process.env.DATABASE_URL!,
-    max: 3,                      // stay within Supabase free tier limits
-    idleTimeoutMillis: 30_000,
+    max: 1,                      // 1 slot prevents session-mode exhaustion during build
+    idleTimeoutMillis: 10_000,   // release idle connections quickly in serverless
     connectionTimeoutMillis: 10_000,
   });
 }
