@@ -10,8 +10,17 @@ import { Lock, ArrowRight } from "lucide-react";
 import { useCartStore } from "@/store/cart";
 import { formatPrice } from "@/lib/format";
 import { NIGERIAN_STATES, getShippingFee } from "@/lib/shipping";
-import { checkoutSchema, type CheckoutFormValues } from "@/lib/schemas/checkout.schema";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  checkoutSchema,
+  type CheckoutFormValues,
+} from "@/lib/schemas/checkout.schema";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 export default function CheckoutPage() {
   const router = useRouter();
@@ -101,7 +110,10 @@ export default function CheckoutPage() {
                   className="input-field"
                 />
               </Field>
-              <Field label="Email Address" error={errors.customerEmail?.message}>
+              <Field
+                label="Email Address"
+                error={errors.customerEmail?.message}
+              >
                 <input
                   {...register("customerEmail")}
                   type="email"
@@ -161,7 +173,9 @@ export default function CheckoutPage() {
                       </SelectTrigger>
                       <SelectContent>
                         {NIGERIAN_STATES.map((s) => (
-                          <SelectItem key={s} value={s}>{s}</SelectItem>
+                          <SelectItem key={s} value={s}>
+                            {s}
+                          </SelectItem>
                         ))}
                       </SelectContent>
                     </Select>
@@ -240,9 +254,11 @@ export default function CheckoutPage() {
               <div className="flex justify-between text-brand-muted">
                 <span>Delivery</span>
                 <span>
-                  {selectedState
-                    ? formatPrice(shippingFee)
-                    : <span className="text-xs italic">Select state</span>}
+                  {selectedState ? (
+                    formatPrice(shippingFee)
+                  ) : (
+                    <span className="text-xs italic">Select state</span>
+                  )}
                 </span>
               </div>
               <div className="flex justify-between font-bold text-brand-charcoal border-t border-brand-border pt-2">
