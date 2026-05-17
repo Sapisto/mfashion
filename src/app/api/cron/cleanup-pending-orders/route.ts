@@ -1,31 +1,17 @@
 import { NextResponse } from "next/server";
-import { db } from "@/lib/db";
+import { expirePendingOrders } from "@/lib/data/orders";
 
-// Vercel Cron calls this every hour.
-// Orders stuck in PENDING payment for over 24h are expired — marked
-// CANCELLED / FAILED so the admin still sees them in the orders list.
+// Vercel Cron calls this every hour as a belt-and-suspenders fallback.
+// The same logic also runs on every admin orders/dashboard page load.
 export async function GET(req: Request) {
   const auth = req.headers.get("authorization");
   if (auth !== `Bearer ${process.env.CRON_SECRET}`) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const cutoff = new Date(Date.now() - 24 * 60 * 60 * 1000);
+  const result = await expirePendingOrders();
 
-  const result = await db.order.updateMany({
-    where: {
-      paymentStatus: "PENDING",
-      createdAt: { lt: cutoff },
-    },
-    data: {
-      paymentStatus: "FAILED",
-      status: "CANCELLED",
-    },
-  });
+  console.log(`[cron] expire-pending-orders: cancelled ${result.count} order(s)`);
 
-  console.log(
-    `[cron] expire-pending-orders: cancelled ${result.count} order(s) older than ${cutoff.toISOString()}`
-  );
-
-  return NextResponse.json({ cancelled: result.count, cutoff });
+  return NextResponse.json({ cancelled: result.count });
 }

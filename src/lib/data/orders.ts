@@ -1,5 +1,13 @@
 import { db } from "@/lib/db";
 
+export async function expirePendingOrders() {
+  const cutoff = new Date(Date.now() - 24 * 60 * 60 * 1000);
+  return db.order.updateMany({
+    where: { paymentStatus: "PENDING", createdAt: { lt: cutoff } },
+    data: { paymentStatus: "FAILED", status: "CANCELLED" },
+  });
+}
+
 export async function getAdminStats() {
   const [orderCount, productCount, revenue] = await Promise.all([
     db.order.count(),

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { formatPrice } from "@/lib/format";
-import { getPaginatedOrders } from "@/lib/data/orders";
+import { getPaginatedOrders, expirePendingOrders } from "@/lib/data/orders";
 import { OrderStatusSelect } from "@/components/admin/OrderStatusSelect";
 import { ClickableRow } from "@/components/admin/ClickableRow";
 
@@ -26,6 +26,7 @@ export default async function AdminOrdersPage({ searchParams }: Props) {
   const { page: pageParam } = await searchParams;
   const page = Math.max(1, parseInt(pageParam ?? "1", 10) || 1);
 
+  await expirePendingOrders();
   const { total, orders: rawOrders } = await getPaginatedOrders(page, PER_PAGE);
   const orders = rawOrders as unknown as OrderRow[];
   const totalPages = Math.ceil(total / PER_PAGE);

@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { Package, ShoppingCart, DollarSign, TrendingUp } from "lucide-react";
 import { formatPrice } from "@/lib/format";
-import { getAdminStats } from "@/lib/data/orders";
+import { getAdminStats, expirePendingOrders } from "@/lib/data/orders";
 
 type RecentOrder = { id: string; customerName: string; total: number; status: string; items: { id: string }[]; createdAt: Date };
 
 export default async function AdminDashboard() {
+  await expirePendingOrders();
   const { totalOrders, totalProducts, totalRevenue, recentOrders: rawRecentOrders } =
     await getAdminStats();
   const recentOrders = rawRecentOrders as unknown as RecentOrder[];
