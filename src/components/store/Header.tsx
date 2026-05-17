@@ -3,7 +3,7 @@
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 import dynamic from "next/dynamic";
 import { Menu, X, Search } from "lucide-react";
 
@@ -23,10 +23,21 @@ const NAV_LINKS = [
 
 export function Header() {
   const router = useRouter();
+  const pathname = usePathname();
+  const isHome = pathname === "/";
+
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const [scrolled, setScrolled] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 40);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   useEffect(() => {
     if (searchOpen) inputRef.current?.focus();
@@ -40,10 +51,18 @@ export function Header() {
     router.push(`/shop?q=${encodeURIComponent(query.trim())}`);
   }
 
+  const solid = scrolled || !isHome;
+
   return (
-    <header className="sticky top-0 z-50 bg-brand-cream border-b border-brand-border">
+    <header
+      className={`sticky top-0 z-50 transition-all duration-300 ${
+        solid
+          ? "bg-brand-cream/95 backdrop-blur-md border-b border-brand-border shadow-sm"
+          : "bg-transparent border-b border-transparent"
+      }`}
+    >
       <div className="max-w-7xl mx-auto px-5 sm:px-8">
-        <div className="flex items-center justify-between h-16">
+        <div className={`flex items-center justify-between transition-all duration-300 ${solid ? "h-16" : "h-20"}`}>
 
           {/* Mobile menu */}
           <button
@@ -51,15 +70,23 @@ export function Header() {
             onClick={() => setMenuOpen(!menuOpen)}
             aria-label="Toggle menu"
           >
-            {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            {menuOpen
+              ? <X className={`h-5 w-5 ${solid ? "text-brand-charcoal" : "text-brand-charcoal"}`} />
+              : <Menu className={`h-5 w-5 ${solid ? "text-brand-charcoal" : "text-brand-charcoal"}`} />}
           </button>
 
           {/* Logo */}
           <Link href="/" className="flex items-center gap-2">
-            <div className="w-10 h-10 rounded-full overflow-hidden shrink-0">
-              <Image src="/logo.jpeg" alt="AIE Clothing Africa" width={40} height={40} className="object-cover w-full h-full" />
+            <div className={`rounded-full overflow-hidden shrink-0 transition-all duration-300 ${solid ? "w-10 h-10" : "w-12 h-12"}`}>
+              <Image
+                src="/logo.jpeg"
+                alt="AIE Clothing Africa"
+                width={48}
+                height={48}
+                className="object-cover w-full h-full"
+              />
             </div>
-            <span className="font-heading text-base font-semibold tracking-wide text-brand-charcoal hidden sm:block">
+            <span className={`font-heading font-semibold tracking-wide hidden sm:block transition-all duration-300 ${solid ? "text-base text-brand-charcoal" : "text-lg text-brand-charcoal"}`}>
               AIE CLOTHING
             </span>
           </Link>
@@ -81,7 +108,7 @@ export function Header() {
           <div className="flex items-center gap-1">
             <button
               onClick={() => setSearchOpen(!searchOpen)}
-              className="p-2 hover:text-brand-terracotta transition-colors"
+              className="p-2 text-brand-charcoal hover:text-brand-terracotta transition-colors"
               aria-label="Search"
             >
               {searchOpen ? <X className="h-4 w-4" /> : <Search className="h-4 w-4" />}
@@ -90,7 +117,7 @@ export function Header() {
           </div>
         </div>
 
-        {/* Search bar — slides down */}
+        {/* Search bar */}
         {searchOpen && (
           <div className="pb-3">
             <form onSubmit={handleSearch} className="flex items-center gap-2">

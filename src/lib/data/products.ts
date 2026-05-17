@@ -21,7 +21,11 @@ export interface ProductFilters {
   q?: string;
 }
 
-export async function getProducts(params: ProductFilters): Promise<Product[]> {
+export async function getProducts(
+  params: ProductFilters,
+  page = 1,
+  perPage = 12
+): Promise<{ products: Product[]; total: number }> {
   const where: Record<string, unknown> = { isActive: true };
 
   if (params.category) where.category = { slug: params.category };
@@ -35,11 +39,18 @@ export async function getProducts(params: ProductFilters): Promise<Product[]> {
       ? { price: "desc" }
       : { createdAt: "desc" };
 
-  return db.product.findMany({
-    where,
-    include: { category: true },
-    orderBy,
-  }) as unknown as Promise<Product[]>;
+  const [total, products] = await Promise.all([
+    db.product.count({ where }),
+    db.product.findMany({
+      where,
+      include: { category: true },
+      orderBy,
+      skip: (page - 1) * perPage,
+      take: perPage,
+    }),
+  ]);
+
+  return { products: products as unknown as Product[], total };
 }
 
 export async function getProductBySlug(

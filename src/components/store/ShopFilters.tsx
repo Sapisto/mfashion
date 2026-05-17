@@ -18,6 +18,7 @@ export function ShopFilters({ categories, activeCategory, activeSort }: Props) {
     if (value) p.set(key, value);
     else p.delete(key);
     if (key === "category") p.delete("q");
+    p.delete("page"); // reset to page 1 on filter change
     router.push(`/shop?${p.toString()}`);
   }
 
