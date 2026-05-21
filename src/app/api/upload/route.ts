@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { supabaseAdmin, BUCKET_NAME } from "@/lib/supabase";
 import sharp from "sharp";
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const heicConvert = require("heic-convert") as (opts: { buffer: Buffer; format: "JPEG"; quality: number }) => Promise<ArrayBuffer>;
 
 function uniqueId() {
   return crypto.randomUUID().replace(/-/g, "").slice(0, 12);
@@ -21,10 +23,16 @@ export async function POST(req: Request) {
   }
 
   const bytes = await file.arrayBuffer();
-  const buffer = Buffer.from(bytes);
+  let buffer = Buffer.from(bytes);
+
+  const mime = file.type.toLowerCase();
+  if (mime === "image/heic" || mime === "image/heif") {
+    buffer = Buffer.from(
+      await heicConvert({ buffer, format: "JPEG", quality: 1 })
+    );
+  }
 
   // Convert and compress to JPEG regardless of input format
-  // This handles iPhone HEIC, PNG, JPEG — everything becomes a small web-ready JPEG
   const compressed = await sharp(buffer)
     .rotate()             // auto-rotate based on EXIF orientation
     .resize(1200, 1600, { fit: "inside", withoutEnlargement: true })
