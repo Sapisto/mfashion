@@ -2,19 +2,22 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { useForm, Controller, type Resolver } from "react-hook-form";
+import { useForm, useWatch, Controller, type Resolver } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { toast } from "sonner";
 import { Plus, X, Upload, Loader2 } from "lucide-react";
 import Image from "next/image";
 import type { Category } from "@/types";
+import { formatPrice } from "@/lib/format";
+import { getSalePrice, MAX_DISCOUNT_PERCENT } from "@/lib/pricing";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 const schema = z.object({
   name: z.string().min(2),
   description: z.string().min(10),
   price: z.number().positive(),
+  discountPercent: z.number().int().min(0).max(MAX_DISCOUNT_PERCENT),
   stock: z.number().int().min(0),
   categoryId: z.string().optional(),
   isFeatured: z.boolean().default(false),
@@ -57,12 +60,16 @@ export function ProductForm({ categories, defaultValues }: Props) {
       name: defaultValues?.name ?? "",
       description: defaultValues?.description ?? "",
       price: defaultValues?.price ?? 0,
+      discountPercent: defaultValues?.discountPercent ?? 0,
       stock: defaultValues?.stock ?? 0,
       categoryId: defaultValues?.categoryId ?? "",
       isFeatured: defaultValues?.isFeatured ?? false,
       isActive: defaultValues?.isActive ?? true,
     },
   });
+
+  const watchedPrice = useWatch({ control, name: "price" });
+  const watchedDiscount = useWatch({ control, name: "discountPercent" });
 
   async function uploadFile(file: File) {
     setUploading(true);
@@ -148,7 +155,7 @@ export function ProductForm({ categories, defaultValues }: Props) {
           )}
         </div>
 
-        <div className="grid sm:grid-cols-3 gap-4">
+        <div className="grid sm:grid-cols-4 gap-4">
           <div>
             <label className="admin-label">Price (₦)</label>
             <input
@@ -160,6 +167,26 @@ export function ProductForm({ categories, defaultValues }: Props) {
             {errors.price && (
               <p className="admin-error">{errors.price.message}</p>
             )}
+          </div>
+          <div>
+            <label className="admin-label">Discount (%)</label>
+            <input
+              {...register("discountPercent", {
+                setValueAs: (v) => (v === "" || v == null ? 0 : Number(v)),
+              })}
+              type="number"
+              min={0}
+              max={MAX_DISCOUNT_PERCENT}
+              className="admin-input"
+              placeholder="0"
+            />
+            {errors.discountPercent ? (
+              <p className="admin-error">0–{MAX_DISCOUNT_PERCENT}%</p>
+            ) : watchedDiscount > 0 && watchedPrice > 0 ? (
+              <p className="text-xs text-green-700 mt-1">
+                Sells for {formatPrice(getSalePrice({ price: watchedPrice, discountPercent: watchedDiscount }))}
+              </p>
+            ) : null}
           </div>
           <div>
             <label className="admin-label">Stock</label>

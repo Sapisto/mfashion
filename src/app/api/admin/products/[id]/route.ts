@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
+import { clampDiscount } from "@/lib/pricing";
 
 export async function DELETE(
   _req: Request,
@@ -28,6 +29,7 @@ export async function PATCH(
 
   const { id } = await params;
   const body = await req.json();
+  if ("discountPercent" in body) body.discountPercent = clampDiscount(body.discountPercent);
 
   const product = await db.product.update({
     where: { id },

@@ -2,11 +2,12 @@ import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { MessageCircle, Package, RotateCcw, Shield } from "lucide-react";
-import { formatPrice } from "@/lib/format";
+import { getSalePrice, isOnSale } from "@/lib/pricing";
 import { getProductBySlug, getRelatedProducts } from "@/lib/data/products";
 import { ProductCard } from "@/components/store/ProductCard";
 import { ProductGallery } from "@/components/store/ProductGallery";
 import { ProductOptions } from "@/components/store/ProductOptions";
+import { ProductPrice } from "@/components/store/ProductPrice";
 import type { Metadata } from "next";
 
 const whatsapp = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "2347079727740";
@@ -57,7 +58,7 @@ export default async function ProductPage({ params }: Props) {
     offers: {
       "@type": "Offer",
       priceCurrency: "NGN",
-      price: product.price,
+      price: getSalePrice(product),
       availability: product.stock > 0
         ? "https://schema.org/InStock"
         : "https://schema.org/OutOfStock",
@@ -118,9 +119,17 @@ export default async function ProductPage({ params }: Props) {
             <h1 className="font-heading text-2xl sm:text-3xl lg:text-4xl font-bold text-brand-charcoal mb-3">
               {product.name}
             </h1>
-            <p className="text-2xl font-bold text-brand-terracotta mb-6">
-              {formatPrice(product.price)}
-            </p>
+            <div className="mb-6 flex items-center gap-3">
+              <ProductPrice
+                product={product}
+                className="text-2xl font-bold text-brand-terracotta"
+              />
+              {isOnSale(product) && (
+                <span className="bg-brand-charcoal text-white text-[10px] font-bold uppercase tracking-[0.2em] px-2.5 py-1">
+                  {product.discountPercent}% off
+                </span>
+              )}
+            </div>
 
             <p className="text-brand-muted leading-relaxed mb-8">
               {product.description}

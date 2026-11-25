@@ -30,6 +30,7 @@ export default async function EditProductPage({ params }: Props) {
           name: product.name,
           description: product.description,
           price: product.price,
+          discountPercent: product.discountPercent,
           stock: product.stock,
           categoryId: product.categoryId ?? undefined,
           isFeatured: product.isFeatured,

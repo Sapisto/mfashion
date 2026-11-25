@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
-import { formatPrice } from "@/lib/format";
+import { isOnSale } from "@/lib/pricing";
+import { ProductPrice } from "./ProductPrice";
 import type { Product } from "@/types";
 
 interface Props {
@@ -28,7 +29,11 @@ export function ProductCard({ product }: Props) {
             </span>
           </div>
         )}
-        {product.isFeatured && product.stock > 0 && (
+        {isOnSale(product) && product.stock > 0 ? (
+          <span className="absolute top-3 left-3 bg-brand-charcoal text-white text-[9px] font-bold uppercase tracking-[0.2em] px-2.5 py-1">
+            -{product.discountPercent}%
+          </span>
+        ) : product.isFeatured && product.stock > 0 && (
           <span className="absolute top-3 left-3 bg-brand-terracotta text-white text-[9px] font-bold uppercase tracking-[0.2em] px-2.5 py-1">
             New
           </span>
@@ -41,9 +46,10 @@ export function ProductCard({ product }: Props) {
         <h3 className="text-sm text-brand-charcoal group-hover:text-brand-terracotta transition-colors leading-snug font-medium">
           {product.name}
         </h3>
-        <p className="text-sm font-semibold text-brand-charcoal">
-          {formatPrice(product.price)}
-        </p>
+        <ProductPrice
+          product={product}
+          className="text-sm font-semibold text-brand-charcoal"
+        />
       </div>
     </Link>
   );

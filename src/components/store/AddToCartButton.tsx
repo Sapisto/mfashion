@@ -4,6 +4,7 @@ import { useState } from "react";
 import { ShoppingBag, Check } from "lucide-react";
 import { toast } from "sonner";
 import { useCartStore } from "@/store/cart";
+import { getSalePrice } from "@/lib/pricing";
 import type { Product } from "@/types";
 
 interface Props {
@@ -30,7 +31,7 @@ export function AddToCartButton({ product, selectedSize, selectedColor }: Props)
       id: `${product.id}:${selectedSize ?? ""}:${selectedColor ?? ""}`,
       productId: product.id,
       name: product.name,
-      price: product.price,
+      price: getSalePrice(product),
       image: product.images[0] ?? "",
       size: selectedSize,
       color: selectedColor,

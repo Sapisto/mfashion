@@ -2,6 +2,7 @@ import { db } from "@/lib/db";
 import { initializeTransaction, generateReference, toKobo } from "@/lib/paystack";
 import { sendOrderEmails } from "@/lib/email";
 import { getShippingFee } from "@/lib/shipping";
+import { getSalePrice } from "@/lib/pricing";
 
 export class OrderError extends Error {
   constructor(message: string) {
@@ -51,13 +52,14 @@ export async function createOrder(input: CreateOrderInput, appUrl: string) {
       throw new OrderError(`Only ${product.stock} unit(s) of ${product.name} in stock`);
     }
 
-    subtotal += product.price * item.quantity;
+    const unitPrice = getSalePrice(product);
+    subtotal += unitPrice * item.quantity;
     verifiedItems.push({
       productId: product.id,
       quantity: item.quantity,
       size: item.size ?? null,
       color: item.color ?? null,
-      price: product.price,
+      price: unitPrice,
       productName: product.name,
       productImage: product.images[0] ?? null,
     });

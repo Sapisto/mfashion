@@ -21,6 +21,7 @@ model Product {
   slug        String      @unique
   description String
   price       Float
+  discountPercent Int     @default(0)
   images      String[]
   sizes       String[]
   colors      String[]

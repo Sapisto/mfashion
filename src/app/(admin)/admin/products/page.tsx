@@ -5,9 +5,11 @@ import { formatPrice } from "@/lib/format";
 import { getPaginatedProducts } from "@/lib/data/products";
 import { DeleteProductButton } from "@/components/admin/DeleteProductButton";
 import { ClickableRow } from "@/components/admin/ClickableRow";
+import { SaleControls } from "@/components/admin/SaleControls";
+import { getSalePrice } from "@/lib/pricing";
 
 const PER_PAGE = 10;
-type ProductRow = { id: string; name: string; slug: string; price: number; stock: number; isActive: boolean; isFeatured: boolean; images: string[]; category: { name: string } | null };
+type ProductRow = { id: string; name: string; slug: string; price: number; discountPercent: number; stock: number; isActive: boolean; isFeatured: boolean; images: string[]; category: { name: string } | null };
 
 interface Props {
   searchParams: Promise<{ page?: string }>;
@@ -37,6 +39,8 @@ export default async function AdminProductsPage({ searchParams }: Props) {
           <Plus className="h-4 w-4" /> Add Product
         </Link>
       </div>
+
+      <SaleControls />
 
       <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
         <table className="w-full text-sm">
@@ -92,7 +96,17 @@ export default async function AdminProductsPage({ searchParams }: Props) {
                   {p.category?.name ?? "—"}
                 </td>
                 <td className="px-4 py-3 font-medium text-gray-900">
-                  {formatPrice(p.price)}
+                  {p.discountPercent > 0 ? (
+                    <>
+                      {formatPrice(getSalePrice(p))}
+                      <span className="block text-xs font-normal text-gray-400">
+                        <span className="line-through">{formatPrice(p.price)}</span>{" "}
+                        <span className="text-green-700">-{p.discountPercent}%</span>
+                      </span>
+                    </>
+                  ) : (
+                    formatPrice(p.price)
+                  )}
                 </td>
                 <td className="px-4 py-3 text-gray-500 hidden md:table-cell">
                   {p.stock === 0 ? (

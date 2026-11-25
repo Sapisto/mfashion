@@ -2,13 +2,14 @@ import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
 import { slugify } from "@/lib/format";
+import { clampDiscount } from "@/lib/pricing";
 
 export async function POST(req: Request) {
   const session = await auth();
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const body = await req.json();
-  const { name, description, price, stock, categoryId, isFeatured, isActive, images, sizes, colors } = body;
+  const { name, description, price, discountPercent, stock, categoryId, isFeatured, isActive, images, sizes, colors } = body;
 
   if (!name || !description || !price) {
     return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
@@ -24,6 +25,7 @@ export async function POST(req: Request) {
       slug,
       description,
       price,
+      discountPercent: clampDiscount(discountPercent),
       stock: stock ?? 0,
       categoryId: categoryId || null,
       isFeatured: isFeatured ?? false,
