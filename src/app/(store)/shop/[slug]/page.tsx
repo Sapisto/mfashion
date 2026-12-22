@@ -1,5 +1,4 @@
 import { notFound } from "next/navigation";
-import Image from "next/image";
 import Link from "next/link";
 import { MessageCircle, Package, RotateCcw, Shield } from "lucide-react";
 import { getPriceRange, getTotalStock, isOnSale } from "@/lib/pricing";

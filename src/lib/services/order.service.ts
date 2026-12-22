@@ -83,7 +83,7 @@ export async function createOrder(input: CreateOrderInput, appUrl: string) {
     });
   }
 
-  const shippingFee = getShippingFee(state ?? "");
+  const shippingFee = getShippingFee(state ?? "", subtotal);
   const total = subtotal + shippingFee;
 
   const order = await db.order.create({

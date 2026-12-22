@@ -3,6 +3,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { CartItem } from "@/types";
+import type { CartQuote } from "@/app/api/cart/quote/route";
 
 interface CartStore {
   items: CartItem[];
@@ -15,6 +16,8 @@ interface CartStore {
     color?: string
   ) => void;
   clearCart: () => void;
+  /** Apply fresh prices/stock from /api/cart/quote; returns true if anything changed. */
+  applyQuotes: (quotes: CartQuote[]) => boolean;
   totalItems: () => number;
   totalPrice: () => number;
 }
@@ -81,6 +84,30 @@ export const useCartStore = create<CartStore>()(
 
       clearCart() {
         set({ items: [] });
+      },
+
+      applyQuotes(quotes) {
+        let changed = false;
+        const next: CartItem[] = [];
+        for (const item of get().items) {
+          const q = quotes.find((x) => x.productId === item.productId && (x.size ?? "") === (item.size ?? ""));
+          if (!q) {
+            next.push(item);
+            continue;
+          }
+          if (!q.available) {
+            changed = true; // sold out or removed
+            continue;
+          }
+          const quantity = Math.min(item.quantity, q.stock);
+          const size = q.label ?? item.size;
+          if (q.price !== item.price || q.stock !== item.stock || quantity !== item.quantity || size !== item.size) {
+            changed = true;
+          }
+          next.push({ ...item, price: q.price, stock: q.stock, quantity, size });
+        }
+        if (changed) set({ items: next });
+        return changed;
       },
 
       totalItems() {

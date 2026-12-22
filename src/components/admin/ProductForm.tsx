@@ -352,6 +352,8 @@ export function ProductForm({ categories, defaultValues }: Props) {
           <p className="text-xs text-gray-500 mt-0.5">
             Each size has its own stock. Leave price empty to use the main price
             {watchedPrice > 0 ? ` (${formatPrice(watchedPrice)})` : ""}. Any sale discount applies to every size.
+            Tip: most brands keep one price for all sizes; only set a higher price for sizes that need more
+            fabric (e.g. 2XL and up).
           </p>
         </div>
 

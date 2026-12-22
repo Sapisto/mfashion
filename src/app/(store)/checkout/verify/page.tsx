@@ -75,7 +75,7 @@ export default async function VerifyPage({ searchParams }: Props) {
             </span>
           </p>
           <p className="text-brand-muted text-sm mb-8">
-            You'll receive a confirmation shortly. We'll contact you when your
+            You&apos;ll receive a confirmation shortly. We&apos;ll contact you when your
             order ships.
           </p>
           <a
@@ -101,7 +101,7 @@ export default async function VerifyPage({ searchParams }: Props) {
             Payment Failed
           </h1>
           <p className="text-brand-muted mb-8">
-            We couldn't process your payment. No money was charged. Please try
+            We couldn&apos;t process your payment. No money was charged. Please try
             again or contact us on WhatsApp.
           </p>
           <Link

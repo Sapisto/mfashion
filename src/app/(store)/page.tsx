@@ -4,7 +4,6 @@ import { ArrowRight, MessageCircle } from "lucide-react";
 import { ProductCard } from "@/components/store/ProductCard";
 import { getFeaturedProducts } from "@/lib/data/products";
 import { getCategoriesWithImages } from "@/lib/data/categories";
-import type { Product } from "@/types";
 
 export const dynamic = "force-dynamic";
 
@@ -249,7 +248,7 @@ export default async function HomePage() {
                 <em className="font-medium">Styled for the World</em>
               </h2>
               <p className="text-brand-muted leading-relaxed mb-4 text-sm">
-                At AIE Clothing Africa, fashion is more than fabric — it's a
+                At AIE Clothing Africa, fashion is more than fabric — it&apos;s a
                 declaration. Every stitch honours the rich tapestry of African
                 heritage while speaking a bold, contemporary language.
               </p>

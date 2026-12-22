@@ -5,6 +5,8 @@ import Image from "next/image";
 import { Trash2, Plus, Minus, ArrowRight, ShoppingBag } from "lucide-react";
 import { useCartStore } from "@/store/cart";
 import { formatPrice } from "@/lib/format";
+import { amountToFreeShipping, SHIPPING } from "@/lib/shipping";
+import { CartSync } from "@/components/store/CartSync";
 
 export default function CartPage() {
   const { items, removeItem, updateQuantity, totalPrice } = useCartStore();
@@ -31,6 +33,7 @@ export default function CartPage() {
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      <CartSync />
       <h1 className="font-heading text-3xl font-bold text-brand-charcoal mb-10">
         Cart ({items.length})
       </h1>
@@ -127,9 +130,16 @@ export default function CartPage() {
               <div className="flex justify-between text-brand-muted">
                 <span>Delivery</span>
                 <span className="text-brand-charcoal font-medium">
-                  Calculated at checkout
+                  {SHIPPING.freeOver > 0 && amountToFreeShipping(totalPrice()) === 0
+                    ? "Free"
+                    : "Calculated at checkout"}
                 </span>
               </div>
+              {SHIPPING.freeOver > 0 && amountToFreeShipping(totalPrice()) > 0 && (
+                <p className="text-xs text-brand-terracotta">
+                  Add {formatPrice(amountToFreeShipping(totalPrice()))} more for free delivery
+                </p>
+              )}
               <div className="border-t border-brand-border pt-3 flex justify-between font-bold text-brand-charcoal text-base">
                 <span>Total</span>
                 <span>{formatPrice(totalPrice())}</span>

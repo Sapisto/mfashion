@@ -32,10 +32,10 @@ export function ProductGallery({ images, name }: Props) {
 
   useEffect(() => {
     if (!emblaApi) return;
-    onSelect();
-    emblaApi.on("select", onSelect);
+    // Subscribe only; the carousel starts on slide 0, which is the initial state.
+    emblaApi.on("select", onSelect).on("reInit", onSelect);
     return () => {
-      emblaApi.off("select", onSelect);
+      emblaApi.off("select", onSelect).off("reInit", onSelect);
     };
   }, [emblaApi, onSelect]);
 

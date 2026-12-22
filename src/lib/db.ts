@@ -3,9 +3,7 @@ import { PrismaPg } from "@prisma/adapter-pg";
 import { Pool } from "pg";
 
 declare global {
-  // eslint-disable-next-line no-var
   var _prismaPool: Pool | undefined;
-  // eslint-disable-next-line no-var
   var _prismaClient: PrismaClient | undefined;
 }
 

@@ -84,12 +84,12 @@ export default async function ShopPage({ searchParams }: Props) {
           {products.length === 0 ? (
             <div className="py-24 text-center">
               <p className="text-brand-muted text-lg">No pieces found.</p>
-              <a
+              <Link
                 href="/shop"
                 className="mt-4 inline-block text-brand-terracotta hover:underline text-sm font-medium"
               >
                 Clear filters
-              </a>
+              </Link>
             </div>
           ) : (
             <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-5">

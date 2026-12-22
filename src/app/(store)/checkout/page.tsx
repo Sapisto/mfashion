@@ -9,7 +9,8 @@ import { toast } from "sonner";
 import { Lock, ArrowRight } from "lucide-react";
 import { useCartStore } from "@/store/cart";
 import { formatPrice } from "@/lib/format";
-import { NIGERIAN_STATES, getShippingFee } from "@/lib/shipping";
+import { NIGERIAN_STATES, getShippingFee, amountToFreeShipping } from "@/lib/shipping";
+import { CartSync } from "@/components/store/CartSync";
 import {
   checkoutSchema,
   type CheckoutFormValues,
@@ -27,8 +28,9 @@ export default function CheckoutPage() {
   const { items, totalPrice } = useCartStore();
   const [loading, setLoading] = useState(false);
   const [selectedState, setSelectedState] = useState("");
-  const shippingFee = getShippingFee(selectedState);
+  const shippingFee = getShippingFee(selectedState, totalPrice());
   const grandTotal = totalPrice() + shippingFee;
+  const toFree = amountToFreeShipping(totalPrice());
 
   const {
     register,
@@ -75,7 +77,7 @@ export default function CheckoutPage() {
       }
 
       // Cart is cleared in /checkout/verify after payment is confirmed
-      window.location.href = json.authorizationUrl;
+      window.location.assign(json.authorizationUrl);
     } catch {
       toast.error("Could not connect. Please try again.");
     } finally {
@@ -87,6 +89,7 @@ export default function CheckoutPage() {
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      <CartSync />
       <h1 className="font-heading text-3xl font-bold text-brand-charcoal mb-10">
         Checkout
       </h1>
@@ -255,12 +258,17 @@ export default function CheckoutPage() {
                 <span>Delivery</span>
                 <span>
                   {selectedState ? (
-                    formatPrice(shippingFee)
+                    shippingFee === 0 ? "Free" : formatPrice(shippingFee)
                   ) : (
                     <span className="text-xs italic">Select state</span>
                   )}
                 </span>
               </div>
+              {toFree > 0 && (
+                <p className="text-xs text-brand-terracotta">
+                  Add {formatPrice(toFree)} more for free delivery
+                </p>
+              )}
               <div className="flex justify-between font-bold text-brand-charcoal border-t border-brand-border pt-2">
                 <span>Total (NGN)</span>
                 <span>{formatPrice(grandTotal)}</span>

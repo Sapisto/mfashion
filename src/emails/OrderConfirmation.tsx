@@ -1,6 +1,6 @@
 import {
   Body, Container, Column, Head, Heading, Hr, Html,
-  Img, Link, Preview, Row, Section, Text,
+  Link, Preview, Row, Section, Text,
 } from "@react-email/components";
 
 interface OrderItem {
@@ -62,8 +62,8 @@ export function OrderConfirmationEmail({
           <Section style={heroSection}>
             <Heading style={heroHeading}>Order Confirmed! 🎉</Heading>
             <Text style={heroText}>
-              Thank you, <strong>{firstName}</strong>. We've received your order
-              and it's being processed. We'll notify you when it ships.
+              Thank you, <strong>{firstName}</strong>. We&apos;ve received your order
+              and it&apos;s being processed. We&apos;ll notify you when it ships.
             </Text>
             <Text style={orderIdText}>Order #{shortId}</Text>
           </Section>
@@ -117,7 +117,7 @@ export function OrderConfirmationEmail({
           {/* WhatsApp CTA */}
           <Section style={ctaSection}>
             <Text style={ctaText}>
-              Track your order or ask us anything — we're always available on WhatsApp.
+              Track your order or ask us anything — we&apos;re always available on WhatsApp.
             </Text>
             <Link href={waLink} style={ctaButton}>
               Chat on WhatsApp
