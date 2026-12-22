@@ -11,6 +11,7 @@ import Image from "next/image";
 import type { Category } from "@/types";
 import { formatPrice } from "@/lib/format";
 import { getSalePrice, MAX_DISCOUNT_PERCENT } from "@/lib/pricing";
+import { COMMON_SIZES, normalizeLabel } from "@/lib/sizes";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 const schema = z.object({
@@ -26,12 +27,14 @@ const schema = z.object({
 
 type FormData = z.infer<typeof schema>;
 
+type SizeRow = { label: string; price: number | null; stock: number };
+
 interface Props {
   categories: Pick<Category, "id" | "name">[];
   defaultValues?: Partial<FormData> & {
     id?: string;
     images?: string[];
-    sizes?: string[];
+    sizes?: SizeRow[];
     colors?: string[];
   };
 }
@@ -41,7 +44,7 @@ export function ProductForm({ categories, defaultValues }: Props) {
   const isEditing = !!defaultValues?.id;
 
   const [images, setImages] = useState<string[]>(defaultValues?.images ?? []);
-  const [sizes, setSizes] = useState<string[]>(defaultValues?.sizes ?? []);
+  const [sizes, setSizes] = useState<SizeRow[]>(defaultValues?.sizes ?? []);
   const [colors, setColors] = useState<string[]>(defaultValues?.colors ?? []);
   const [sizeInput, setSizeInput] = useState("");
   const [colorInput, setColorInput] = useState("");
@@ -70,6 +73,22 @@ export function ProductForm({ categories, defaultValues }: Props) {
 
   const watchedPrice = useWatch({ control, name: "price" });
   const watchedDiscount = useWatch({ control, name: "discountPercent" });
+
+  const sizesStock = sizes.reduce((n, s) => n + s.stock, 0);
+
+  function addSize(raw: string) {
+    const label = normalizeLabel(raw);
+    if (!label) return;
+    if (sizes.some((s) => s.label === label)) {
+      toast.error(`${label} is already added`);
+      return;
+    }
+    setSizes((prev) => [...prev, { label, price: null, stock: 0 }]);
+  }
+
+  function updateSize(label: string, patch: Partial<SizeRow>) {
+    setSizes((prev) => prev.map((s) => (s.label === label ? { ...s, ...patch } : s)));
+  }
 
   async function uploadFile(file: File) {
     setUploading(true);
@@ -102,6 +121,8 @@ export function ProductForm({ categories, defaultValues }: Props) {
       images,
       sizes,
       colors,
+      // With sizes, total stock is the sum of each size's stock
+      stock: sizes.length ? sizesStock : data.stock,
       categoryId: data.categoryId || null,
     };
 
@@ -190,12 +211,19 @@ export function ProductForm({ categories, defaultValues }: Props) {
           </div>
           <div>
             <label className="admin-label">Stock</label>
-            <input
-              {...register("stock", { valueAsNumber: true })}
-              type="number"
-              className="admin-input"
-              placeholder="10"
-            />
+            {sizes.length > 0 ? (
+              <>
+                <div className="admin-input bg-gray-50 text-gray-600">{sizesStock}</div>
+                <p className="text-xs text-gray-500 mt-1">Total of all sizes below</p>
+              </>
+            ) : (
+              <input
+                {...register("stock", { valueAsNumber: true })}
+                type="number"
+                className="admin-input"
+                placeholder="10"
+              />
+            )}
           </div>
           <div>
             <label className="admin-label">Category</label>
@@ -318,49 +346,92 @@ export function ProductForm({ categories, defaultValues }: Props) {
       </section>
 
       {/* Sizes */}
-      <section className="bg-white rounded-lg border border-gray-200 p-6 space-y-3">
-        <h2 className="font-semibold text-gray-900">Sizes</h2>
+      <section className="bg-white rounded-lg border border-gray-200 p-6 space-y-4">
+        <div>
+          <h2 className="font-semibold text-gray-900">Sizes</h2>
+          <p className="text-xs text-gray-500 mt-0.5">
+            Each size has its own stock. Leave price empty to use the main price
+            {watchedPrice > 0 ? ` (${formatPrice(watchedPrice)})` : ""}. Any sale discount applies to every size.
+          </p>
+        </div>
+
+        {sizes.length > 0 && (
+          <div className="border border-gray-200 rounded-sm divide-y divide-gray-100">
+            <div className="grid grid-cols-[4rem_1fr_6rem_2rem] gap-3 px-3 py-2 bg-gray-50 text-xs font-semibold text-gray-500">
+              <span>Size</span>
+              <span>Price (₦)</span>
+              <span>Stock</span>
+              <span />
+            </div>
+            {sizes.map((s) => (
+              <div key={s.label} className="grid grid-cols-[4rem_1fr_6rem_2rem] gap-3 px-3 py-2 items-center">
+                <span className="text-sm font-semibold text-gray-900">{s.label}</span>
+                <input
+                  type="number"
+                  min={0}
+                  value={s.price ?? ""}
+                  onChange={(e) =>
+                    updateSize(s.label, { price: e.target.value === "" ? null : Number(e.target.value) })
+                  }
+                  placeholder={watchedPrice > 0 ? String(watchedPrice) : "Same as main price"}
+                  className="admin-input"
+                  aria-label={`${s.label} price`}
+                />
+                <input
+                  type="number"
+                  min={0}
+                  value={s.stock}
+                  onChange={(e) => updateSize(s.label, { stock: Math.max(0, Math.floor(Number(e.target.value) || 0)) })}
+                  className="admin-input"
+                  aria-label={`${s.label} stock`}
+                />
+                <button
+                  type="button"
+                  onClick={() => setSizes((prev) => prev.filter((x) => x.label !== s.label))}
+                  className="p-1.5 text-gray-400 hover:text-red-500 transition-colors"
+                  aria-label={`Remove ${s.label}`}
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+
         <div className="flex flex-wrap gap-2">
-          {sizes.map((s) => (
-            <span
-              key={s}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-gray-100 rounded-sm text-sm"
+          {COMMON_SIZES.filter((c) => !sizes.some((s) => s.label === c)).map((c) => (
+            <button
+              key={c}
+              type="button"
+              onClick={() => addSize(c)}
+              className="inline-flex items-center gap-1 px-3 py-1.5 border border-dashed border-gray-300 rounded-sm text-sm text-gray-600 hover:border-brand-terracotta hover:text-brand-terracotta transition-colors"
             >
-              {s}
-              <button
-                type="button"
-                onClick={() => setSizes((prev) => prev.filter((x) => x !== s))}
-              >
-                <X className="h-3 w-3" />
-              </button>
-            </span>
+              <Plus className="h-3 w-3" /> {c}
+            </button>
           ))}
         </div>
         <div className="flex gap-2">
           <input
             value={sizeInput}
             onChange={(e) => setSizeInput(e.target.value)}
-            placeholder="XS, S, M, L, XL, custom…"
+            placeholder="Other size, e.g. 4XL, 42, Free size…"
             className="admin-input flex-1"
             onKeyDown={(e) => {
               if (e.key === "Enter") {
                 e.preventDefault();
-                if (sizeInput.trim()) {
-                  setSizes((prev) => [...prev, sizeInput.trim()]);
-                  setSizeInput("");
-                }
+                addSize(sizeInput);
+                setSizeInput("");
               }
             }}
           />
           <button
             type="button"
             onClick={() => {
-              if (sizeInput.trim()) {
-                setSizes((prev) => [...prev, sizeInput.trim()]);
-                setSizeInput("");
-              }
+              addSize(sizeInput);
+              setSizeInput("");
             }}
             className="px-4 py-2.5 border border-gray-200 rounded-sm text-sm hover:border-brand-terracotta hover:text-brand-terracotta transition-colors"
+            aria-label="Add size"
           >
             <Plus className="h-4 w-4" />
           </button>

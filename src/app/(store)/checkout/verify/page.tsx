@@ -3,6 +3,7 @@ import Link from "next/link";
 import { CheckCircle, XCircle, ArrowRight } from "lucide-react";
 import { db } from "@/lib/db";
 import { verifyTransaction } from "@/lib/paystack";
+import { markOrderPaid } from "@/lib/services/order.service";
 import { formatPrice } from "@/lib/format";
 import { ClearCart } from "@/components/store/ClearCart";
 
@@ -29,24 +30,12 @@ export default async function VerifyPage({ searchParams }: Props) {
       success = true;
       
       try {
-        // Mark order as paid
-        const order = await db.order.update({
-          where: { paymentRef: reference },
-          data: { paymentStatus: "PAID", status: "PROCESSING" },
-          include: { items: true },
-        });
-        orderTotal = order.total;
-        customerName = order.customerName;
-
-        // Decrement stock for each purchased item
-        await Promise.all(
-          order.items.map((item) =>
-            db.product.update({
-              where: { id: item.productId },
-              data: { stock: { decrement: item.quantity } },
-            }).catch(() => null) // ignore if product was deleted
-          )
-        );
+        // Marks paid + decrements stock once (the webhook may have done it already)
+        const order = await markOrderPaid(reference);
+        if (order) {
+          orderTotal = order.total;
+          customerName = order.customerName;
+        }
       } catch (dbErr) {
         console.error("[verify] DB update error (payment was successful):", dbErr);
       }

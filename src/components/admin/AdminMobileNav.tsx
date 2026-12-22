@@ -7,6 +7,7 @@ import {
   Package,
   ShoppingCart,
   Tag,
+  Star,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -15,9 +16,10 @@ const TABS = [
   { href: "/admin/products", icon: Package, label: "Products" },
   { href: "/admin/orders", icon: ShoppingCart, label: "Orders" },
   { href: "/admin/categories", icon: Tag, label: "Categories" },
+  { href: "/admin/reviews", icon: Star, label: "Reviews" },
 ];
 
-export function AdminMobileNav() {
+export function AdminMobileNav({ pendingReviews = 0 }: { pendingReviews?: number }) {
   const pathname = usePathname();
 
   function isActive(href: string, exact = false) {
@@ -39,7 +41,14 @@ export function AdminMobileNav() {
                 : "text-gray-400 hover:text-gray-700"
             )}
           >
-            <Icon className={cn("h-5 w-5", active && "text-brand-terracotta")} />
+            <span className="relative">
+              <Icon className={cn("h-5 w-5", active && "text-brand-terracotta")} />
+              {href === "/admin/reviews" && pendingReviews > 0 && (
+                <span className="absolute -top-1.5 -right-2.5 bg-amber-500 text-white text-[9px] font-bold rounded-full min-w-4 h-4 px-1 flex items-center justify-center">
+                  {pendingReviews}
+                </span>
+              )}
+            </span>
             {label}
           </Link>
         );

@@ -3,6 +3,7 @@ import { auth } from "@/auth";
 import { AdminSidebar } from "@/components/admin/AdminSidebar";
 import { AdminHeader } from "@/components/admin/AdminHeader";
 import { AdminMobileNav } from "@/components/admin/AdminMobileNav";
+import { getPendingReviewCount } from "@/lib/data/reviews";
 
 export default async function AdminLayout({
   children,
@@ -12,10 +13,12 @@ export default async function AdminLayout({
   const session = await auth();
   if (!session) redirect("/admin/login");
 
+  const pendingReviews = await getPendingReviewCount().catch(() => 0);
+
   return (
     <div className="min-h-screen flex bg-gray-50">
       {/* Desktop sidebar */}
-      <AdminSidebar />
+      <AdminSidebar pendingReviews={pendingReviews} />
 
       <div className="flex-1 flex flex-col min-w-0">
         <AdminHeader user={session.user} />
@@ -26,7 +29,7 @@ export default async function AdminLayout({
       </div>
 
       {/* Mobile bottom tab bar */}
-      <AdminMobileNav />
+      <AdminMobileNav pendingReviews={pendingReviews} />
     </div>
   );
 }

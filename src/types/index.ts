@@ -13,8 +13,31 @@ export interface Product {
   isActive: boolean;
   categoryId: string | null;
   category?: Category | null;
+  sizeOptions?: ProductSize[];
   createdAt: Date;
   updatedAt: Date;
+}
+
+export interface ProductSize {
+  id: string;
+  productId: string;
+  label: string;
+  /** null = use the product's price */
+  price: number | null;
+  stock: number;
+  sortOrder: number;
+}
+
+export type ReviewStatus = "PENDING" | "APPROVED";
+
+export interface Review {
+  id: string;
+  productId: string;
+  name: string;
+  rating: number;
+  comment: string;
+  status: ReviewStatus;
+  createdAt: Date;
 }
 
 export interface Category {

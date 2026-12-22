@@ -2,7 +2,8 @@ import { db } from "@/lib/db";
 import { initializeTransaction, generateReference, toKobo } from "@/lib/paystack";
 import { sendOrderEmails } from "@/lib/email";
 import { getShippingFee } from "@/lib/shipping";
-import { getSalePrice } from "@/lib/pricing";
+import { getSalePrice, getBasePrice } from "@/lib/pricing";
+import { normalizeLabel } from "@/lib/sizes";
 
 export class OrderError extends Error {
   constructor(message: string) {
@@ -35,6 +36,7 @@ export async function createOrder(input: CreateOrderInput, appUrl: string) {
   const productIds = items.map((i) => i.productId);
   const products = await db.product.findMany({
     where: { id: { in: productIds }, isActive: true },
+    include: { sizeOptions: true },
   });
 
   const productMap = new Map(products.map((p) => [p.id, p]));
@@ -48,16 +50,32 @@ export async function createOrder(input: CreateOrderInput, appUrl: string) {
   for (const item of items) {
     const product = productMap.get(item.productId);
     if (!product) throw new OrderError("Product is no longer available");
-    if (product.stock < item.quantity) {
-      throw new OrderError(`Only ${product.stock} unit(s) of ${product.name} in stock`);
+
+    // Products with sizes are priced and stocked per size
+    let size: (typeof product.sizeOptions)[number] | undefined;
+    if (product.sizeOptions.length > 0) {
+      const wanted = item.size ? normalizeLabel(item.size) : "";
+      size = product.sizeOptions.find((s) => s.label === wanted);
+      if (!size) throw new OrderError(`Please choose a size for ${product.name}`);
     }
 
-    const unitPrice = getSalePrice(product);
+    const available = size ? size.stock : product.stock;
+    if (available < item.quantity) {
+      const what = size ? `${product.name} (size ${size.label})` : product.name;
+      throw new OrderError(
+        available > 0 ? `Only ${available} unit(s) of ${what} in stock` : `${what} is sold out`
+      );
+    }
+
+    const unitPrice = getSalePrice({
+      price: getBasePrice(product, size),
+      discountPercent: product.discountPercent,
+    });
     subtotal += unitPrice * item.quantity;
     verifiedItems.push({
       productId: product.id,
       quantity: item.quantity,
-      size: item.size ?? null,
+      size: size?.label ?? item.size ?? null,
       color: item.color ?? null,
       price: unitPrice,
       productName: product.name,
@@ -94,4 +112,42 @@ export async function createOrder(input: CreateOrderInput, appUrl: string) {
   });
 
   return { orderId: order.id, authorizationUrl: paystack.data.authorization_url };
+}
+
+/**
+ * Mark an order paid and take its items out of stock — exactly once.
+ * Both the Paystack webhook and the /checkout/verify page call this; the
+ * conditional update means only the first caller decrements stock, so
+ * refreshes and webhook retries can't reduce stock again.
+ */
+export async function markOrderPaid(reference: string) {
+  const { count } = await db.order.updateMany({
+    where: { paymentRef: reference, paymentStatus: { not: "PAID" } },
+    data: { paymentStatus: "PAID", status: "PROCESSING" },
+  });
+
+  const order = await db.order.findUnique({
+    where: { paymentRef: reference },
+    include: { items: true },
+  });
+
+  if (count > 0 && order) {
+    await Promise.all(
+      order.items.map(async (item) => {
+        await db.product
+          .update({ where: { id: item.productId }, data: { stock: { decrement: item.quantity } } })
+          .catch(() => null); // product may have been deleted
+        if (item.size) {
+          await db.productSize
+            .updateMany({
+              where: { productId: item.productId, label: item.size },
+              data: { stock: { decrement: item.quantity } },
+            })
+            .catch(() => null);
+        }
+      })
+    );
+  }
+
+  return order;
 }

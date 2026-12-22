@@ -1,11 +1,16 @@
 import { db } from "@/lib/db";
 import type { Product } from "@/types";
 
+const storeInclude = {
+  category: true,
+  sizeOptions: { orderBy: { sortOrder: "asc" as const } },
+};
+
 export async function getFeaturedProducts(): Promise<Product[]> {
   try {
     return (await db.product.findMany({
       where: { isFeatured: true, isActive: true },
-      include: { category: true },
+      include: storeInclude,
       orderBy: { createdAt: "desc" },
       take: 8,
     })) as unknown as Product[];
@@ -43,7 +48,7 @@ export async function getProducts(
     db.product.count({ where }),
     db.product.findMany({
       where,
-      include: { category: true },
+      include: storeInclude,
       orderBy,
       skip: (page - 1) * perPage,
       take: perPage,
@@ -59,7 +64,7 @@ export async function getProductBySlug(
 ): Promise<Product | null> {
   return db.product.findUnique({
     where: { slug, ...(activeOnly ? { isActive: true } : {}) },
-    include: { category: true },
+    include: storeInclude,
   }) as unknown as Promise<Product | null>;
 }
 
@@ -73,20 +78,23 @@ export async function getRelatedProducts(
       categoryId,
       NOT: { id: excludeId },
     },
-    include: { category: true },
+    include: storeInclude,
     take: 4,
   }) as unknown as Promise<Product[]>;
 }
 
 export async function getProductById(id: string) {
-  return db.product.findUnique({ where: { id } });
+  return db.product.findUnique({
+    where: { id },
+    include: { sizeOptions: { orderBy: { sortOrder: "asc" } } },
+  });
 }
 
 export async function getPaginatedProducts(page: number, perPage: number) {
   const [total, products] = await Promise.all([
     db.product.count(),
     db.product.findMany({
-      include: { category: true },
+      include: storeInclude,
       orderBy: { createdAt: "desc" },
       skip: (page - 1) * perPage,
       take: perPage,

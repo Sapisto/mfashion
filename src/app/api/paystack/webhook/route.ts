@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import crypto from "crypto";
-import { db } from "@/lib/db";
+import { markOrderPaid } from "@/lib/services/order.service";
 
 export async function POST(req: Request) {
   const body = await req.text();
@@ -20,22 +20,9 @@ export async function POST(req: Request) {
 
   if (event.event === "charge.success") {
     const reference = event.data.reference as string;
-    const order = await db.order.update({
-      where: { paymentRef: reference },
-      data: { paymentStatus: "PAID", status: "PROCESSING" },
-      include: { items: true },
-    }).catch(() => null);
-
-    if (order) {
-      await Promise.all(
-        order.items.map((item) =>
-          db.product.update({
-            where: { id: item.productId },
-            data: { stock: { decrement: item.quantity } },
-          }).catch(() => null)
-        )
-      );
-    }
+    await markOrderPaid(reference).catch((err) =>
+      console.error("[webhook] markOrderPaid failed:", err)
+    );
   }
 
   return NextResponse.json({ received: true });

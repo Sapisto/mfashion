@@ -3,6 +3,7 @@ import { auth } from "@/auth";
 import { db } from "@/lib/db";
 import { slugify } from "@/lib/format";
 import { clampDiscount } from "@/lib/pricing";
+import { normalizeSizes, sumStock } from "@/lib/sizes";
 
 export async function POST(req: Request) {
   const session = await auth();
@@ -15,6 +16,8 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
   }
 
+  const sizeList = normalizeSizes(sizes) ?? [];
+
   let slug = slugify(name);
   const existing = await db.product.findUnique({ where: { slug } });
   if (existing) slug = `${slug}-${Date.now()}`;
@@ -26,12 +29,14 @@ export async function POST(req: Request) {
       description,
       price,
       discountPercent: clampDiscount(discountPercent),
-      stock: stock ?? 0,
+      // With sizes, product stock is the total across sizes
+      stock: sizeList.length ? sumStock(sizeList) : stock ?? 0,
       categoryId: categoryId || null,
       isFeatured: isFeatured ?? false,
       isActive: isActive ?? true,
       images: images ?? [],
-      sizes: sizes ?? [],
+      sizes: sizeList.map((s) => s.label),
+      sizeOptions: { create: sizeList },
       colors: colors ?? [],
     },
   });

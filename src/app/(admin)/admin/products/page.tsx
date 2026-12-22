@@ -6,10 +6,10 @@ import { getPaginatedProducts } from "@/lib/data/products";
 import { DeleteProductButton } from "@/components/admin/DeleteProductButton";
 import { ClickableRow } from "@/components/admin/ClickableRow";
 import { SaleControls } from "@/components/admin/SaleControls";
-import { getSalePrice } from "@/lib/pricing";
+import { getSalePrice, getTotalStock } from "@/lib/pricing";
 
 const PER_PAGE = 10;
-type ProductRow = { id: string; name: string; slug: string; price: number; discountPercent: number; stock: number; isActive: boolean; isFeatured: boolean; images: string[]; category: { name: string } | null };
+type ProductRow = { id: string; name: string; slug: string; price: number; discountPercent: number; stock: number; isActive: boolean; isFeatured: boolean; images: string[]; category: { name: string } | null; sizeOptions: { label: string; stock: number; price: number | null }[] };
 
 interface Props {
   searchParams: Promise<{ page?: string }>;
@@ -109,10 +109,17 @@ export default async function AdminProductsPage({ searchParams }: Props) {
                   )}
                 </td>
                 <td className="px-4 py-3 text-gray-500 hidden md:table-cell">
-                  {p.stock === 0 ? (
+                  {getTotalStock(p) === 0 ? (
                     <span className="text-red-500 font-medium">Out of stock</span>
                   ) : (
-                    p.stock
+                    <>
+                      {getTotalStock(p)}
+                      {p.sizeOptions.length > 0 && (
+                        <span className="block text-xs text-gray-400">
+                          {p.sizeOptions.map((s) => `${s.label}:${s.stock}`).join(" ")}
+                        </span>
+                      )}
+                    </>
                   )}
                 </td>
                 <td className="px-4 py-3 hidden md:table-cell">

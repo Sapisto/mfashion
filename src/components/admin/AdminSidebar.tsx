@@ -7,6 +7,7 @@ import {
   Package,
   ShoppingCart,
   Tag,
+  Star,
   ExternalLink,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -16,9 +17,10 @@ const NAV = [
   { href: "/admin/products", icon: Package, label: "Products" },
   { href: "/admin/orders", icon: ShoppingCart, label: "Orders" },
   { href: "/admin/categories", icon: Tag, label: "Categories" },
+  { href: "/admin/reviews", icon: Star, label: "Reviews" },
 ];
 
-export function AdminSidebar() {
+export function AdminSidebar({ pendingReviews = 0 }: { pendingReviews?: number }) {
   const pathname = usePathname();
 
   function isActive(href: string, exact = false) {
@@ -47,6 +49,11 @@ export function AdminSidebar() {
           >
             <Icon className="h-4 w-4" />
             {label}
+            {href === "/admin/reviews" && pendingReviews > 0 && (
+              <span className="ml-auto bg-amber-500 text-white text-[10px] font-bold rounded-full min-w-5 h-5 px-1.5 flex items-center justify-center">
+                {pendingReviews}
+              </span>
+            )}
           </Link>
         ))}
       </nav>

@@ -2,7 +2,10 @@ import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { MessageCircle, Package, RotateCcw, Shield } from "lucide-react";
-import { getSalePrice, isOnSale } from "@/lib/pricing";
+import { getPriceRange, getTotalStock, isOnSale } from "@/lib/pricing";
+import { getProductReviews } from "@/lib/data/reviews";
+import { ProductReviews } from "@/components/store/ProductReviews";
+import { StarRating } from "@/components/store/StarRating";
 import { getProductBySlug, getRelatedProducts } from "@/lib/data/products";
 import { ProductCard } from "@/components/store/ProductCard";
 import { ProductGallery } from "@/components/store/ProductGallery";
@@ -46,7 +49,12 @@ export default async function ProductPage({ params }: Props) {
   const product = await getProductBySlug(slug);
   if (!product) notFound();
 
-  const related = await getRelatedProducts(product.categoryId, product.id);
+  const [related, reviewData] = await Promise.all([
+    getRelatedProducts(product.categoryId, product.id),
+    getProductReviews(product.id),
+  ]);
+  const range = getPriceRange(product);
+  const inStock = getTotalStock(product) > 0;
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -58,14 +66,21 @@ export default async function ProductPage({ params }: Props) {
     offers: {
       "@type": "Offer",
       priceCurrency: "NGN",
-      price: getSalePrice(product),
-      availability: product.stock > 0
+      price: range.saleMin,
+      availability: inStock
         ? "https://schema.org/InStock"
         : "https://schema.org/OutOfStock",
       url: `https://www.aieclothing.com/shop/${product.slug}`,
       seller: { "@type": "Organization", name: "AIE Clothing Africa" },
     },
     brand: { "@type": "Brand", name: "AIE Clothing Africa" },
+    ...(reviewData.count > 0 && {
+      aggregateRating: {
+        "@type": "AggregateRating",
+        ratingValue: Number(reviewData.average.toFixed(1)),
+        reviewCount: reviewData.count,
+      },
+    }),
   };
 
   return (
@@ -119,6 +134,12 @@ export default async function ProductPage({ params }: Props) {
             <h1 className="font-heading text-2xl sm:text-3xl lg:text-4xl font-bold text-brand-charcoal mb-3">
               {product.name}
             </h1>
+            {reviewData.count > 0 && (
+              <a href="#reviews" className="inline-flex items-center gap-2 mb-3 text-xs text-brand-muted hover:text-brand-terracotta">
+                <StarRating rating={reviewData.average} size="h-3.5 w-3.5" />
+                {reviewData.count} review{reviewData.count > 1 ? "s" : ""}
+              </a>
+            )}
             <div className="mb-6 flex items-center gap-3">
               <ProductPrice
                 product={product}
@@ -167,6 +188,13 @@ export default async function ProductPage({ params }: Props) {
             </div>
           </div>
         </div>
+
+        <ProductReviews
+          productId={product.id}
+          reviews={reviewData.reviews}
+          average={reviewData.average}
+          count={reviewData.count}
+        />
 
         {/* Related products */}
         {related.length > 0 && (

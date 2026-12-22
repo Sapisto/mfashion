@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { isOnSale } from "@/lib/pricing";
+import { getTotalStock, isOnSale } from "@/lib/pricing";
 import { ProductPrice } from "./ProductPrice";
 import type { Product } from "@/types";
 
@@ -10,6 +10,7 @@ interface Props {
 
 export function ProductCard({ product }: Props) {
   const image = product.images[0] ?? "/placeholder-product.svg";
+  const inStock = getTotalStock(product) > 0;
 
   return (
     <Link href={`/shop/${product.slug}`} className="group block">
@@ -22,18 +23,18 @@ export function ProductCard({ product }: Props) {
           loading="eager"
           className="object-cover transition-transform duration-700 group-hover:scale-105"
         />
-        {product.stock === 0 && (
+        {!inStock && (
           <div className="absolute inset-0 bg-white/60 flex items-center justify-center">
             <span className="bg-white text-brand-charcoal text-[10px] font-semibold uppercase tracking-[0.2em] px-3 py-1 border border-brand-border">
               Sold Out
             </span>
           </div>
         )}
-        {isOnSale(product) && product.stock > 0 ? (
+        {isOnSale(product) && inStock ? (
           <span className="absolute top-3 left-3 bg-brand-charcoal text-white text-[9px] font-bold uppercase tracking-[0.2em] px-2.5 py-1">
             -{product.discountPercent}%
           </span>
-        ) : product.isFeatured && product.stock > 0 && (
+        ) : product.isFeatured && inStock && (
           <span className="absolute top-3 left-3 bg-brand-terracotta text-white text-[9px] font-bold uppercase tracking-[0.2em] px-2.5 py-1">
             New
           </span>
