@@ -6,6 +6,10 @@ const nextConfig: NextConfig = {
     root: path.resolve(process.cwd()),
   },
   images: {
+    // Serve images straight from Supabase: Vercel Hobby image-optimization quota
+    // is exhausted (402 OPTIMIZED_IMAGE_REQUEST_PAYMENT_REQUIRED). Uploads are
+    // already resized/compressed by sharp in /api/upload.
+    unoptimized: true,
     remotePatterns: [
       { protocol: "https", hostname: "*.supabase.co" },
       { protocol: "https", hostname: "res.cloudinary.com" },
