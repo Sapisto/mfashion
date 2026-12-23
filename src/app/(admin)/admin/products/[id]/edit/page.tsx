@@ -36,7 +36,7 @@ export default async function EditProductPage({ params }: Props) {
           isFeatured: product.isFeatured,
           isActive: product.isActive,
           images: product.images,
-          sizes: product.sizeOptions.map((s) => ({ label: s.label, price: s.price, stock: s.stock })),
+          sizes: product.sizeOptions.map((s) => ({ label: s.label, stock: s.stock })),
           colors: product.colors,
         }}
       />

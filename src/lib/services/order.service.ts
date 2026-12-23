@@ -2,7 +2,7 @@ import { db } from "@/lib/db";
 import { initializeTransaction, generateReference, toKobo } from "@/lib/paystack";
 import { sendOrderEmails } from "@/lib/email";
 import { getShippingFee } from "@/lib/shipping";
-import { getSalePrice, getBasePrice } from "@/lib/pricing";
+import { getSalePrice } from "@/lib/pricing";
 import { normalizeLabel } from "@/lib/sizes";
 
 export class OrderError extends Error {
@@ -67,10 +67,7 @@ export async function createOrder(input: CreateOrderInput, appUrl: string) {
       );
     }
 
-    const unitPrice = getSalePrice({
-      price: getBasePrice(product, size),
-      discountPercent: product.discountPercent,
-    });
+    const unitPrice = getSalePrice(product);
     subtotal += unitPrice * item.quantity;
     verifiedItems.push({
       productId: product.id,

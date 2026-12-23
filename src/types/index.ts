@@ -22,8 +22,6 @@ export interface ProductSize {
   id: string;
   productId: string;
   label: string;
-  /** null = use the product's price */
-  price: number | null;
   stock: number;
   sortOrder: number;
 }

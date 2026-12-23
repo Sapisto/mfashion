@@ -27,7 +27,7 @@ const schema = z.object({
 
 type FormData = z.infer<typeof schema>;
 
-type SizeRow = { label: string; price: number | null; stock: number };
+type SizeRow = { label: string; stock: number };
 
 interface Props {
   categories: Pick<Category, "id" | "name">[];
@@ -83,7 +83,7 @@ export function ProductForm({ categories, defaultValues }: Props) {
       toast.error(`${label} is already added`);
       return;
     }
-    setSizes((prev) => [...prev, { label, price: null, stock: 0 }]);
+    setSizes((prev) => [...prev, { label, stock: 0 }]);
   }
 
   function updateSize(label: string, patch: Partial<SizeRow>) {
@@ -350,35 +350,20 @@ export function ProductForm({ categories, defaultValues }: Props) {
         <div>
           <h2 className="font-semibold text-gray-900">Sizes</h2>
           <p className="text-xs text-gray-500 mt-0.5">
-            Each size has its own stock. Leave price empty to use the main price
-            {watchedPrice > 0 ? ` (${formatPrice(watchedPrice)})` : ""}. Any sale discount applies to every size.
-            Tip: most brands keep one price for all sizes; only set a higher price for sizes that need more
-            fabric (e.g. 2XL and up).
+            Enter how many of each size you have. All sizes sell at the main price.
           </p>
         </div>
 
         {sizes.length > 0 && (
           <div className="border border-gray-200 rounded-sm divide-y divide-gray-100">
-            <div className="grid grid-cols-[4rem_1fr_6rem_2rem] gap-3 px-3 py-2 bg-gray-50 text-xs font-semibold text-gray-500">
+            <div className="grid grid-cols-[4rem_8rem_2rem] gap-3 px-3 py-2 bg-gray-50 text-xs font-semibold text-gray-500">
               <span>Size</span>
-              <span>Price (₦)</span>
               <span>Stock</span>
               <span />
             </div>
             {sizes.map((s) => (
-              <div key={s.label} className="grid grid-cols-[4rem_1fr_6rem_2rem] gap-3 px-3 py-2 items-center">
+              <div key={s.label} className="grid grid-cols-[4rem_8rem_2rem] gap-3 px-3 py-2 items-center">
                 <span className="text-sm font-semibold text-gray-900">{s.label}</span>
-                <input
-                  type="number"
-                  min={0}
-                  value={s.price ?? ""}
-                  onChange={(e) =>
-                    updateSize(s.label, { price: e.target.value === "" ? null : Number(e.target.value) })
-                  }
-                  placeholder={watchedPrice > 0 ? String(watchedPrice) : "Same as main price"}
-                  className="admin-input"
-                  aria-label={`${s.label} price`}
-                />
                 <input
                   type="number"
                   min={0}

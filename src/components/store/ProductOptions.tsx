@@ -4,8 +4,7 @@ import { useState } from "react";
 import { Minus, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { useCartStore } from "@/store/cart";
-import { formatPrice } from "@/lib/format";
-import { getBasePrice, getSizeSalePrice, isOnSale } from "@/lib/pricing";
+import { getSalePrice } from "@/lib/pricing";
 import { AddToCartButton, CartButton } from "./AddToCartButton";
 import type { Product } from "@/types";
 
@@ -25,7 +24,6 @@ export function ProductOptions({ product }: Props) {
 
   const totalQty = Object.values(qty).reduce((n, q) => n + q, 0);
   const allSoldOut = sizes.length > 0 && sizes.every((s) => s.stock <= 0);
-  const onSale = isOnSale(product);
 
   function change(label: string, delta: number, max: number) {
     setQty((prev) => {
@@ -50,7 +48,7 @@ export function ProductOptions({ product }: Props) {
         id: `${product.id}:${size.label}:${selectedColor ?? ""}`,
         productId: product.id,
         name: product.name,
-        price: getSizeSalePrice(product, size),
+        price: getSalePrice(product),
         image: product.images[0] ?? "",
         size: size.label,
         color: selectedColor,
@@ -116,14 +114,6 @@ export function ProductOptions({ product }: Props) {
                       {size.label}
                     </span>
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm text-brand-charcoal">
-                        {formatPrice(getSizeSalePrice(product, size))}
-                        {onSale && (
-                          <span className="ml-1.5 text-xs text-brand-muted line-through">
-                            {formatPrice(getBasePrice(product, size))}
-                          </span>
-                        )}
-                      </p>
                       <p
                         className={`text-[11px] ${
                           soldOut

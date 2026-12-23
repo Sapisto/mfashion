@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
-import { getSalePrice, getBasePrice } from "@/lib/pricing";
+import { getSalePrice } from "@/lib/pricing";
 import { normalizeLabel } from "@/lib/sizes";
 
 export interface CartQuote {
@@ -48,7 +48,7 @@ export async function POST(req: Request) {
       size: item.size,
       label: size.label,
       available: size.stock > 0,
-      price: getSalePrice({ price: getBasePrice(product, size), discountPercent: product.discountPercent }),
+      price: getSalePrice(product),
       stock: size.stock,
     };
   });

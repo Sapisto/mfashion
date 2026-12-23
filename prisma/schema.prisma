@@ -37,15 +37,14 @@ model Product {
   updatedAt       DateTime      @updatedAt
 }
 
-/// One purchasable size of a product, with its own stock and optional price.
-/// `price` null means "use Product.price". Product.sizes (String[]) is kept
-/// in sync as a legacy mirror of the labels.
+/// One purchasable size of a product, with its own stock. Every size sells at
+/// the product's price. Product.sizes (String[]) is kept in sync as a legacy
+/// mirror of the labels.
 model ProductSize {
   id        String  @id @default(cuid())
   product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
   productId String
   label     String
-  price     Float?
   stock     Int     @default(0)
   sortOrder Int     @default(0)
 

@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { MessageCircle, Package, RotateCcw, Shield } from "lucide-react";
-import { getPriceRange, getTotalStock, isOnSale } from "@/lib/pricing";
+import { getSalePrice, getTotalStock, isOnSale } from "@/lib/pricing";
 import { getProductReviews } from "@/lib/data/reviews";
 import { ProductReviews } from "@/components/store/ProductReviews";
 import { StarRating } from "@/components/store/StarRating";
@@ -52,7 +52,6 @@ export default async function ProductPage({ params }: Props) {
     getRelatedProducts(product.categoryId, product.id),
     getProductReviews(product.id),
   ]);
-  const range = getPriceRange(product);
   const inStock = getTotalStock(product) > 0;
 
   const jsonLd = {
@@ -65,7 +64,7 @@ export default async function ProductPage({ params }: Props) {
     offers: {
       "@type": "Offer",
       priceCurrency: "NGN",
-      price: range.saleMin,
+      price: getSalePrice(product),
       availability: inStock
         ? "https://schema.org/InStock"
         : "https://schema.org/OutOfStock",

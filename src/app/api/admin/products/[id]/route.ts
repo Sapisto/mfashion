@@ -60,7 +60,7 @@ export async function PATCH(
         await tx.productSize.upsert({
           where: { productId_label: { productId: id, label: s.label } },
           create: { ...s, productId: id },
-          update: { price: s.price, stock: s.stock, sortOrder: s.sortOrder },
+          update: { stock: s.stock, sortOrder: s.sortOrder },
         });
       }
     }

@@ -19,33 +19,7 @@ export function getSalePrice(product: Priced): number {
   return Math.round(product.price * (1 - pct / 100));
 }
 
-type SizePriced = { price?: number | null; stock: number };
-type WithSizes = Priced & { stock: number; sizeOptions?: SizePriced[] | null };
-
-/** Price before discount for one size (falls back to the product price). */
-export function getBasePrice(product: Priced, size?: { price?: number | null } | null): number {
-  return size?.price ?? product.price;
-}
-
-/** What the customer pays for one unit of this size. */
-export function getSizeSalePrice(product: Priced, size?: { price?: number | null } | null): number {
-  return getSalePrice({ price: getBasePrice(product, size), discountPercent: product.discountPercent });
-}
-
-/** Cheapest and dearest unit price across sizes, before and after discount. */
-export function getPriceRange(product: WithSizes) {
-  const sizes = product.sizeOptions ?? [];
-  const bases = sizes.length ? sizes.map((s) => getBasePrice(product, s)) : [product.price];
-  const min = Math.min(...bases);
-  const max = Math.max(...bases);
-  return {
-    min,
-    max,
-    saleMin: getSalePrice({ price: min, discountPercent: product.discountPercent }),
-    saleMax: getSalePrice({ price: max, discountPercent: product.discountPercent }),
-    varies: min !== max,
-  };
-}
+type WithSizes = Priced & { stock: number; sizeOptions?: { stock: number }[] | null };
 
 /** Units available: the sum of size stock when the product has sizes. */
 export function getTotalStock(product: WithSizes): number {

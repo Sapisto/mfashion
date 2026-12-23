@@ -9,7 +9,7 @@ import { SaleControls } from "@/components/admin/SaleControls";
 import { getSalePrice, getTotalStock } from "@/lib/pricing";
 
 const PER_PAGE = 10;
-type ProductRow = { id: string; name: string; slug: string; price: number; discountPercent: number; stock: number; isActive: boolean; isFeatured: boolean; images: string[]; category: { name: string } | null; sizeOptions: { label: string; stock: number; price: number | null }[] };
+type ProductRow = { id: string; name: string; slug: string; price: number; discountPercent: number; stock: number; isActive: boolean; isFeatured: boolean; images: string[]; category: { name: string } | null; sizeOptions: { label: string; stock: number }[] };
 
 interface Props {
   searchParams: Promise<{ page?: string }>;
